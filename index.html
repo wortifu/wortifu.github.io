@@ -328,8 +328,18 @@
   }
   .status .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 var(--pulse);animation:pulse 2.2s infinite}
   @keyframes pulse{70%{box-shadow:0 0 0 9px var(--pulse-0)}100%{box-shadow:0 0 0 0 var(--pulse-0)}}
-  h1{font-size:clamp(38px,6vw,62px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px;font-weight:800}
+  h1{font-size:clamp(38px,6vw,62px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px;font-weight:800;min-height:2.12em}
   h1 .accent{background:linear-gradient(92deg,var(--teal),var(--accent-mid) 45%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* typing effect nama di hero */
+  .type-caret{
+    display:none;width:max(3px,.055em);height:.88em;margin-left:.09em;
+    background:var(--teal);border-radius:2px;vertical-align:-.06em;
+    transition:opacity .5s ease;
+  }
+  h1.typing .type-caret{display:inline-block;opacity:1}
+  h1.type-blink .type-caret{display:inline-block;animation:caretBlink 1.05s steps(1) infinite}
+  h1.type-done .type-caret{display:inline-block;opacity:0}
+  @keyframes caretBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
   .role{font-size:clamp(17px,2.4vw,21px);font-weight:700;color:var(--soft);margin:0 0 6px}
   .role .sep{color:var(--orange);padding:0 6px}
   .loc{color:var(--muted);font-weight:600;font-size:15px;margin:0 0 20px;display:flex;align-items:center;gap:7px}
@@ -518,6 +528,7 @@
     html{scroll-behavior:auto}
     .reveal,.reveal.pre{opacity:1;transform:none;transition:none}
     .status .dot{animation:none}
+    .type-caret{display:none !important;animation:none}
     .btn,.skill,.socials a,.to-top,body,header.nav{transition:none}
     .to-top.show{animation:none}
   }
@@ -572,7 +583,7 @@
     <div class="wrap hero-in">
       <div>
         <span class="status"><span class="dot" aria-hidden="true"></span>Operation &amp; Maintenance · Jaringan Fiber Optik</span>
-        <h1>Dwi Adi<br /><span class="accent">Sugiantoro</span></h1>
+        <h1 id="heroName" aria-label="Dwi Adi Sugiantoro"><span class="type-part" aria-hidden="true">Dwi Adi</span><span class="type-caret" aria-hidden="true"></span><br aria-hidden="true" /><span class="accent type-part" aria-hidden="true">Sugiantoro</span></h1>
         <p class="role">Teknisi FTTH<span class="sep">/</span>PT. Telkom Akses</p>
         <p class="loc">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg>
@@ -886,6 +897,42 @@
     document.querySelectorAll(".age-value").forEach(function(el){
       el.textContent = umur;
     });
+  })();
+
+  /* ---------- typing effect: nama di hero diketik huruf demi huruf ---------- */
+  (function(){
+    var h1 = document.getElementById("heroName");
+    if (!h1 || reduced) return; /* tanpa JS / reduced-motion: nama tampil utuh */
+    var parts = h1.querySelectorAll(".type-part");
+    var caret = h1.querySelector(".type-caret");
+    var texts = [];
+    parts.forEach(function(p){ texts.push(p.textContent); p.textContent = ""; });
+    h1.classList.add("typing");
+    var part = 0, ch = 0;
+    function step(){
+      if (part >= texts.length) {
+        h1.classList.remove("typing");
+        h1.classList.add("type-blink");
+        setTimeout(function(){
+          h1.classList.remove("type-blink");
+          h1.classList.add("type-done");
+        }, 2600);
+        return;
+      }
+      if (ch === 0 && part > 0) {
+        /* pindahkan kursor ke baris berikutnya */
+        parts[part].parentNode.insertBefore(caret, parts[part].nextSibling);
+      }
+      ch++;
+      parts[part].textContent = texts[part].slice(0, ch);
+      if (ch >= texts[part].length) {
+        part++; ch = 0;
+        setTimeout(step, part < texts.length ? 300 : 60);
+      } else {
+        setTimeout(step, texts[part].charAt(ch - 1) === " " ? 45 : 68);
+      }
+    }
+    setTimeout(step, 300);
   })();
 
   /* ---------- tema terang / gelap ---------- */
