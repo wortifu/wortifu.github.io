@@ -252,6 +252,21 @@
     transition:border-color .2s ease,background .2s ease;
   }
   .icon-btn:hover{border-color:var(--teal-border-strong);background:var(--teal-tint)}
+  .lang-toggle{
+    display:inline-flex;flex:none;gap:2px;padding:3px;
+    border:1px solid var(--line-strong);border-radius:12px;background:var(--ghost);
+  }
+  .lang-toggle button{
+    border:0;background:transparent;color:var(--muted);cursor:pointer;
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:.05em;
+    padding:0 11px;min-height:36px;border-radius:9px;
+    transition:color .2s ease,background .2s ease;
+  }
+  .lang-toggle button:hover{color:var(--text)}
+  .lang-toggle button[aria-pressed="true"]{
+    background:var(--teal-tint-strong);color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--teal-border);
+  }
   .theme-toggle .icon-moon{display:none}
   :root[data-theme="light"] .theme-toggle .icon-moon{display:block}
   :root[data-theme="light"] .theme-toggle .icon-sun{display:none}
@@ -295,9 +310,11 @@
     nav.links{display:none}
     .menu-btn{display:inline-grid}
     .brand small{display:none}
-    .brand{font-size:14.5px;gap:9px}
-    .brand .mark{width:32px;height:32px}
-    .nav-in{gap:10px}
+    .brand{font-size:13.5px;gap:8px}
+    .brand .mark{width:30px;height:30px}
+    .lang-toggle button{padding:0 8px;font-size:12px}
+    .nav-in{gap:8px}
+    .icon-btn{width:40px}
     .nav-cta{padding:10px 14px;font-size:13.5px}
     .status{font-size:12px;padding:7px 12px}
   }
@@ -529,7 +546,7 @@
     .reveal,.reveal.pre{opacity:1;transform:none;transition:none}
     .status .dot{animation:none}
     .type-caret{display:none !important;animation:none}
-    .btn,.skill,.socials a,.to-top,body,header.nav{transition:none}
+    .btn,.skill,.socials a,.to-top,body,header.nav,.lang-toggle button{transition:none}
     .to-top.show{animation:none}
   }
 </style>
@@ -549,6 +566,10 @@
       <a href="#pendidikan" data-spy="pendidikan">Pendidikan</a>
       <a href="#kontak" data-spy="kontak">Kontak</a>
     </nav>
+    <div class="lang-toggle" role="group" aria-label="Bahasa / Language">
+      <button type="button" data-lang="id" aria-pressed="true">ID</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
     <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan tema terang" aria-pressed="false">
       <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
       <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
@@ -885,6 +906,7 @@
 (function(){
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var root = document.documentElement;
+  var lang = "id";
 
   /* ---------- umur: dihitung dari tanggal lahir ke hari ini ---------- */
   (function(){
@@ -945,7 +967,9 @@
   function syncThemeBtn(){
     var light = effectiveTheme() === "light";
     themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
-    themeBtn.setAttribute("aria-label", light ? "Aktifkan tema gelap" : "Aktifkan tema terang");
+    themeBtn.setAttribute("aria-label", lang === "en"
+      ? (light ? "Switch to dark theme" : "Switch to light theme")
+      : (light ? "Aktifkan tema gelap" : "Aktifkan tema terang"));
   }
   themeBtn.addEventListener("click", function(){
     root.setAttribute("data-theme", effectiveTheme() === "light" ? "dark" : "light");
@@ -956,10 +980,16 @@
   /* ---------- menu mobile ---------- */
   var menuBtn = document.getElementById("menuBtn");
   var mobileMenu = document.getElementById("mobileMenu");
+  function syncMenuBtn(){
+    var open = mobileMenu.classList.contains("open");
+    menuBtn.setAttribute("aria-label", lang === "en"
+      ? (open ? "Close navigation menu" : "Open navigation menu")
+      : (open ? "Tutup menu navigasi" : "Buka menu navigasi"));
+  }
   function setMenu(open){
     mobileMenu.classList.toggle("open", open);
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    menuBtn.setAttribute("aria-label", open ? "Tutup menu navigasi" : "Buka menu navigasi");
+    syncMenuBtn();
   }
   menuBtn.addEventListener("click", function(){
     setMenu(!mobileMenu.classList.contains("open"));
@@ -976,6 +1006,193 @@
   window.addEventListener("resize", function(){
     if (window.innerWidth > 760) setMenu(false);
   });
+
+
+  /* ---------- toggle bahasa ID / EN ---------- */
+  var TEXT_EN = {
+    "Teknisi FTTH": "FTTH Technician",
+    "Tentang": "About",
+    "Kemampuan": "Skills",
+    "Kemampuan Utama": "Core Skills",
+    "Pengalaman": "Experience",
+    "Pengalaman Kerja": "Work Experience",
+    "Pendidikan": "Education",
+    "Kontak": "Contact",
+    "Operation & Maintenance · Jaringan Fiber Optik": "Operation & Maintenance · Fiber Optic Network",
+    "Jombang, Jawa Timur": "Jombang, East Java",
+    "tahun": "years old",
+    "Lebih dari": "More than",
+    "11 tahun": "11 years",
+    "menjaga stabilitas dan keandalan jaringan fiber optik — dari instalasi dan aktivasi layanan, splicing, sampai troubleshooting gangguan berbasis pengukuran teknis dengan standar K3 dan target SLA perusahaan.":
+      "keeping fiber optic networks stable and reliable — from service installation and activation and splicing to measurement-based fault troubleshooting, following K3 safety standards and company SLA targets.",
+    "Hubungi Saya": "Contact Me",
+    "Atau sapa lewat": "Or say hi on",
+    "Tahun pengalaman": "Years of experience",
+    "sejak 2015": "since 2015",
+    "Peran teknis di": "Technical roles at",
+    "Fokus Operation &": "Focused on Operation &",
+    "Teknisi lapangan yang bekerja berbasis data ukur": "A field technician who works from measurement data",
+    "Teknisi FTTH berpengalaman di bidang": "An experienced FTTH technician in",
+    "dengan fokus pada stabilitas dan keandalan jaringan fiber optik. Memiliki kemampuan troubleshooting yang kuat dan analisa gangguan berbasis pengukuran teknis, serta koordinasi tim dalam penyelesaian kendala lapangan.":
+      "with a focus on the stability and reliability of fiber optic networks. Strong troubleshooting skills and measurement-based fault analysis, plus team coordination to resolve field issues.",
+    "Terbiasa bekerja dengan": "Accustomed to working to",
+    "standar K3": "K3 safety standards",
+    "dan": "and",
+    "target SLA perusahaan": "company SLA targets",
+    ", serta berkomitmen memberikan layanan terbaik kepada pelanggan — dari pelanggan residensial sampai pelanggan bisnis berprioritas SLA tinggi.":
+      ", and committed to delivering the best service to customers — from residential subscribers to high-SLA-priority business customers.",
+    "Perjalanan karier di PT. Telkom Akses dimulai dari provisioning & migrasi, berlanjut ke assurance B2B dan helpdesk, hingga kini menangani assurance B2C: satu jalur lengkap dari aktivasi layanan baru sampai pemulihan gangguan.":
+      "His career at PT. Telkom Akses began in provisioning & migration, continued through B2B assurance and the helpdesk, and now covers B2C assurance — one complete path from new service activation to fault restoration.",
+    "Nama": "Name",
+    "Umur": "Age",
+    "Peran": "Role",
+    "Teknisi FTTH — Assurance B2C": "FTTH Technician — B2C Assurance",
+    "Perusahaan": "Company",
+    "Bidang": "Field",
+    "Domisili": "Based in",
+    "Keahlian inti jaringan akses fiber optik": "Core fiber optic access network expertise",
+    "Tujuh kompetensi yang dipakai sehari-hari di lapangan, dari titik feeder sampai ONT pelanggan.":
+      "Seven competencies used every day in the field, from the feeder point to the customer's ONT.",
+    "Instalasi & Aktivasi Layanan FTTH": "FTTH Service Installation & Activation",
+    "Fiber To The Home end-to-end: penarikan drop core, instalasi dan konfigurasi ONT/modem, hingga aktivasi layanan Internet, IPTV, dan Voice berkoordinasi dengan NOC.":
+      "End-to-end Fiber To The Home: drop core pulling, ONT/modem installation and configuration, through to Internet, IPTV, and Voice service activation in coordination with the NOC.",
+    "Splicing & Jointing Fiber Optik": "Fiber Optic Splicing & Jointing",
+    "Penyambungan core fiber dengan hasil redaman terukur untuk instalasi baru maupun perbaikan.":
+      "Fiber core splicing with measured attenuation results, for both new installations and repairs.",
+    "Maintenance Jaringan ODP & ODC": "ODP & ODC Network Maintenance",
+    "Perawatan dan penertiban titik distribusi agar kapasitas dan kualitas sinyal tetap terjaga.":
+      "Maintaining and organizing distribution points so capacity and signal quality are preserved.",
+    "Troubleshooting Gangguan Jaringan Akses": "Access Network Fault Troubleshooting",
+    "Identifikasi titik gangguan — drop core, ODP, ODC, feeder — berbasis pengukuran teknis.":
+      "Pinpointing fault locations — drop core, ODP, ODC, feeder — based on technical measurements.",
+    "Penanganan Trouble Ticket & Pencapaian SLA": "Trouble Ticket Handling & SLA Achievement",
+    "Prioritisasi tiket, dokumentasi hasil perbaikan, dan update sistem ticketing tepat waktu.":
+      "Ticket prioritization, documentation of repair results, and timely ticketing system updates.",
+    "Pemeliharaan berkala dan korektif jaringan fiber optik dengan standar keselamatan K3.":
+      "Scheduled preventive and corrective maintenance of fiber optic networks to K3 safety standards.",
+    "Pemahaman Topologi Jaringan Akses": "Access Network Topology Knowledge",
+    "Feeder – distribusi – drop: membaca jalur jaringan untuk lokalisir gangguan lebih cepat.":
+      "Feeder – distribution – drop: reading the network path to localize faults faster.",
+    "Satu perusahaan, empat peran teknis": "One company, four technical roles",
+    "Perjalanan dari aktivasi layanan baru sampai penanganan gangguan pelanggan.":
+      "A journey from new service activation to customer fault handling.",
+    "Teknisi Assurance B2C": "B2C Assurance Technician",
+    "Peran terkini": "Current role",
+    "Penanganan gangguan layanan pelanggan (Internet, IPTV, Voice)":
+      "Handling customer service faults (Internet, IPTV, Voice)",
+    "Troubleshooting jaringan akses FTTH dari ODP hingga ONT":
+      "FTTH access network troubleshooting from ODP to ONT",
+    "Identifikasi titik gangguan (drop core, ODP, ODC, feeder)":
+      "Identifying fault points (drop core, ODP, ODC, feeder)",
+    "Dokumentasi hasil perbaikan & update sistem ticketing":
+      "Documenting repair results & updating the ticketing system",
+    "Analisa awal (first level troubleshooting) sebelum eskalasi ke tim lapangan":
+      "Initial analysis (first-level troubleshooting) before escalation to the field team",
+    "Menjaga kepuasan pelanggan melalui respon cepat & solusi tepat":
+      "Maintaining customer satisfaction through fast responses & the right solutions",
+    "Teknisi Assurance B2B": "B2B Assurance Technician",
+    "Penanganan gangguan dengan prioritas SLA tinggi (Gold/Platinum Customer)":
+      "Handling faults with high SLA priority (Gold/Platinum customers)",
+    "Pengalaman handling gangguan massal atau high impact":
+      "Experience handling mass or high-impact outages",
+    "Teknisi Provisioning & Migrasi": "Provisioning & Migration Technician",
+    "Aktivasi layanan baru FTTH (Internet, IPTV, Voice)":
+      "New FTTH service activation (Internet, IPTV, Voice)",
+    "Konfigurasi & instalasi ONT/Modem pelanggan":
+      "Customer ONT/modem configuration & installation",
+    "Dokumentasi instalasi & update data jaringan":
+      "Installation documentation & network data updates",
+    "Migrasi pelanggan dari Copper ke FTTH": "Customer migration from copper to FTTH",
+    "Koordinasi dengan NOC untuk proses aktivasi":
+      "Coordination with the NOC for the activation process",
+    "Latar belakang pendidikan": "Educational background",
+    "Teknik Komputer & Jaringan": "Computer & Network Engineering",
+    "Butuh teknisi FTTH yang": "Need an FTTH technician who's",
+    "siap turun lapangan?": "ready for the field?",
+    "Terbuka untuk peluang kerja dan kolaborasi di bidang jaringan fiber optik. Chat WhatsApp, kirim email, atau unduh CV lengkapnya.":
+      "Open to job opportunities and collaboration in fiber optic networking. Chat on WhatsApp, send an email, or download the full CV.",
+    "© 2026 Dwi Adi Sugiantoro · Jombang, Jawa Timur": "© 2026 Dwi Adi Sugiantoro · Jombang, East Java"
+  };
+  var ARIA_EN = {
+    "Dwi Adi Sugiantoro — ke atas": "Dwi Adi Sugiantoro — back to top",
+    "Navigasi utama": "Main navigation",
+    "Navigasi poin penting": "Key sections navigation",
+    "Chat WhatsApp ke 0812-9795-7662": "Chat on WhatsApp at 0812-9795-7662",
+    "Kembali ke atas": "Back to top"
+  };
+  /* kumpulkan simpul teks yang punya terjemahan; aslinya disimpan
+     supaya bisa balik ke Bahasa Indonesia tanpa reload */
+  var textNodes = [];
+  (function collect(node){
+    node.childNodes.forEach(function(child){
+      if (child.nodeType === 3) {
+        var m = child.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        var key = m[2].replace(/\s+/g, " ");
+        if (TEXT_EN[key]) {
+          textNodes.push({ node: child, lead: m[1], trail: m[3], id: key, en: TEXT_EN[key] });
+        }
+      } else if (child.nodeType === 1 && child.tagName !== "SCRIPT" && child.tagName !== "STYLE") {
+        collect(child);
+      }
+    });
+  })(document.body);
+  var ariaEls = [];
+  document.querySelectorAll("[aria-label]").forEach(function(el){
+    if (el.id === "themeToggle" || el.id === "menuBtn") return; /* labelnya dinamis */
+    var v = el.getAttribute("aria-label");
+    if (ARIA_EN[v]) ariaEls.push({ el: el, id: v, en: ARIA_EN[v] });
+  });
+  /* pesan pembuka WhatsApp & subjek email ikut bahasa aktif */
+  var linkEls = [];
+  document.querySelectorAll('a[href^="mailto:"], a[href*="wa.me"]').forEach(function(a){
+    var id = a.getAttribute("href"), en = id;
+    if (id.indexOf("wa.me") !== -1) {
+      en = id.replace(/text=[^&]*/, "text=" +
+        encodeURIComponent("Hello Dwi Adi Sugiantoro, I saw your professional profile."));
+    } else if (id.indexOf("subject=") !== -1) {
+      en = id.replace(/subject=[^&]*/, "subject=" + encodeURIComponent(
+        id.indexOf("Peluang") !== -1
+          ? "Job Opportunity / Collaboration — Dwi Adi Sugiantoro"
+          : "Hello Dwi Adi Sugiantoro"));
+    }
+    if (en !== id) linkEls.push({ el: a, id: id, en: en });
+  });
+  var langBtns = document.querySelectorAll(".lang-toggle button[data-lang]");
+  function setLang(l){
+    lang = l;
+    root.setAttribute("lang", l);
+    document.title = l === "en"
+      ? "Dwi Adi Sugiantoro — FTTH Technician"
+      : "Dwi Adi Sugiantoro — Teknisi FTTH";
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", l === "en"
+      ? "Dwi Adi Sugiantoro — Experienced FTTH technician in fiber optic network Operation & Maintenance at PT. Telkom Akses since 2015."
+      : "Dwi Adi Sugiantoro — Teknisi FTTH berpengalaman di Operation & Maintenance jaringan fiber optik, PT. Telkom Akses sejak 2015.");
+    textNodes.forEach(function(t){
+      t.node.nodeValue = t.lead + (l === "en" ? t.en : t.id) + t.trail;
+    });
+    ariaEls.forEach(function(t){
+      t.el.setAttribute("aria-label", l === "en" ? t.en : t.id);
+    });
+    linkEls.forEach(function(t){
+      t.el.setAttribute("href", l === "en" ? t.en : t.id);
+    });
+    langBtns.forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false");
+    });
+    syncThemeBtn();
+    syncMenuBtn();
+    try {
+      var u = new URL(window.location.href);
+      if (l === "en") u.searchParams.set("lang", "en");
+      else u.searchParams.delete("lang");
+      window.history.replaceState(null, "", u);
+    } catch (e) { /* iframe sandbox: abaikan */ }
+  }
+  langBtns.forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+  if (/[?&]lang=en\b/.test(window.location.search)) setLang("en");
 
   /* ---------- scrollspy: tandai poin penting yang sedang dibaca ---------- */
   var spyLinks = document.querySelectorAll("[data-spy]");
@@ -1020,6 +1237,7 @@
       });
     }, { threshold: 0.05, rootMargin: "0px 0px 140px 0px" });
     els.forEach(function(el){
+      if (el.querySelector("a,button")) return; /* kontrol harus selalu terlihat & bisa dioperasikan */
       if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
         el.classList.add("pre");
         io.observe(el);
